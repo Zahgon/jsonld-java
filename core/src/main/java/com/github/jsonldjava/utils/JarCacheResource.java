@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.net.URLConnection;
-
 import org.apache.http.client.cache.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,20 +22,16 @@ public class JarCacheResource implements Resource {
 
     @Override
     public long length() {
-        return connection.getContentLengthLong();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public InputStream getInputStream() throws IOException {
-        return connection.getInputStream();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        try {
-            connection.getInputStream().close();
-        } catch (final IOException e) {
-            log.error("Can't close JarCacheResource input stream", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

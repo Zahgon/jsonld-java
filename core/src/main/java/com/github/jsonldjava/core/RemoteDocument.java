@@ -6,7 +6,9 @@ package com.github.jsonldjava.core;
  * @author Tristan King
  */
 public class RemoteDocument {
+
     private final String documentUrl;
+
     private final Object document;
 
     /**
@@ -29,7 +31,7 @@ public class RemoteDocument {
      * @return The URL for this document, as a String
      */
     public String getDocumentUrl() {
-        return documentUrl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -38,6 +40,6 @@ public class RemoteDocument {
      * @return The parsed resource for this document
      */
     public Object getDocument() {
-        return document;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

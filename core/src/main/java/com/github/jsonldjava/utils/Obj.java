@@ -11,7 +11,7 @@ public class Obj {
      * @return A new {@link Map} instance.
      */
     public static Map<String, Object> newMap() {
-        return new LinkedHashMap<String, Object>(4, 0.75f);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -24,9 +24,7 @@ public class Obj {
      * @return A new {@link Map} instance.
      */
     public static Map<String, Object> newMap(String key, Object value) {
-        final Map<String, Object> result = newMap();
-        result.put(key, value);
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -43,52 +41,31 @@ public class Obj {
      *         found.
      */
     public static Object get(Map<String, Object> map, String... keys) {
-        Map<String, Object> result = map;
-        for (final String key : keys) {
-            result = (Map<String, Object>) map.get(key);
-            // make sure we don't crash if we get a null somewhere down the line
-            if (result == null) {
-                return result;
-            }
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Object put(Object map, String key1, Object value) {
-        ((Map<String, Object>) map).put(key1, value);
-        return map;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Object put(Object map, String key1, String key2, Object value) {
-        ((Map<String, Object>) ((Map<String, Object>) map).get(key1)).put(key2, value);
-        return map;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Object put(Object map, String key1, String key2, String key3, Object value) {
-        ((Map<String, Object>) ((Map<String, Object>) ((Map<String, Object>) map).get(key1))
-                .get(key2)).put(key3, value);
-        return map;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static Object put(Object map, String key1, String key2, String key3, String key4,
-            Object value) {
-        ((Map<String, Object>) ((Map<String, Object>) ((Map<String, Object>) ((Map<String, Object>) map)
-                .get(key1)).get(key2)).get(key3)).put(key4, value);
-        return map;
+    public static Object put(Object map, String key1, String key2, String key3, String key4, Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean contains(Object map, String... keys) {
-        for (final String key : keys) {
-            map = ((Map<String, Object>) map).get(key);
-            if (map == null) {
-                return false;
-            }
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Object remove(Object map, String k1, String k2) {
-        return ((Map<String, Object>) ((Map<String, Object>) map).get(k1)).remove(k2);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -103,6 +80,6 @@ public class Obj {
      *         null and v1.equals(v2). False otherwise.
      */
     public static boolean equals(Object v1, Object v2) {
-        return v1 == null ? v2 == null : v1.equals(v2);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -8,7 +8,6 @@ import com.github.jsonldjava.core.JsonLdConsts.Embed;
  * API specification</a>.
  *
  * @author tristan
- *
  */
 public class JsonLdOptions {
 
@@ -44,32 +43,10 @@ public class JsonLdOptions {
      * @return A copy of this JsonLdOptions object.
      */
     public JsonLdOptions copy() {
-        final JsonLdOptions copy = new JsonLdOptions(base);
-
-        copy.setCompactArrays(compactArrays);
-        copy.setExpandContext(expandContext);
-        copy.setProcessingMode(processingMode);
-        copy.setDocumentLoader(documentLoader);
-        copy.setEmbed(embed);
-        copy.setExplicit(explicit);
-        copy.setOmitDefault(omitDefault);
-        copy.setOmitGraph(omitGraph);
-        copy.setFrameExpansion(frameExpansion);
-        copy.setPruneBlankNodeIdentifiers(pruneBlankNodeIdentifiers);
-        copy.setRequireAll(requireAll);
-        copy.setAllowContainerSetOnType(allowContainerSetOnType);
-        copy.setUseRdfType(useRdfType);
-        copy.setUseNativeTypes(useNativeTypes);
-        copy.setProduceGeneralizedRdf(produceGeneralizedRdf);
-        copy.format = format;
-        copy.useNamespaces = useNamespaces;
-        copy.outputForm = outputForm;
-
-        return copy;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Base options : http://www.w3.org/TR/json-ld-api/#idl-def-JsonLdOptions
-
     /**
      * http://www.w3.org/TR/json-ld-api/#widl-JsonLdOptions-base
      */
@@ -79,225 +56,192 @@ public class JsonLdOptions {
      * http://www.w3.org/TR/json-ld-api/#widl-JsonLdOptions-compactArrays
      */
     private Boolean compactArrays = DEFAULT_COMPACT_ARRAYS;
+
     /**
      * http://www.w3.org/TR/json-ld-api/#widl-JsonLdOptions-expandContext
      */
     private Object expandContext = null;
+
     /**
      * http://www.w3.org/TR/json-ld-api/#widl-JsonLdOptions-processingMode
      */
     private String processingMode = JSON_LD_1_0;
+
     /**
      * http://www.w3.org/TR/json-ld-api/#widl-JsonLdOptions-documentLoader
      */
     private DocumentLoader documentLoader = new DocumentLoader();
 
     // Frame options : http://json-ld.org/spec/latest/json-ld-framing/
-
     private Embed embed = Embed.LAST;
+
     private Boolean explicit = null;
+
     private Boolean omitDefault = null;
+
     private Boolean omitGraph = false;
+
     private Boolean frameExpansion = false;
+
     private Boolean pruneBlankNodeIdentifiers = false;
+
     private Boolean requireAll = false;
+
     private Boolean allowContainerSetOnType = false;
 
     // RDF conversion options :
     // http://www.w3.org/TR/json-ld-api/#serialize-rdf-as-json-ld-algorithm
-
     Boolean useRdfType = false;
+
     Boolean useNativeTypes = false;
+
     private boolean produceGeneralizedRdf = false;
 
     public String getEmbed() {
-        switch (this.embed) {
-        case ALWAYS:
-            return "@always";
-        case NEVER:
-            return "@never";
-        case LINK:
-            return "@link";
-        default:
-            return "@last";
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Embed getEmbedVal() {
-        return this.embed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setEmbed(Boolean embed) {
-        this.embed = embed ? Embed.LAST : Embed.NEVER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setEmbed(String embed) throws JsonLdError {
-        switch (embed) {
-        case "@always":
-            this.embed = Embed.ALWAYS;
-            break;
-        case "@never":
-            this.embed = Embed.NEVER;
-            break;
-        case "@last":
-            this.embed = Embed.LAST;
-            break;
-        case "@link":
-            this.embed = Embed.LINK;
-            break;
-        default:
-            throw new JsonLdError(JsonLdError.Error.INVALID_EMBED_VALUE);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setEmbed(Embed embed) throws JsonLdError {
-        switch (embed) {
-        case ALWAYS:
-            this.embed = Embed.ALWAYS;
-            break;
-        case NEVER:
-            this.embed = Embed.NEVER;
-            break;
-        case LAST:
-            this.embed = Embed.LAST;
-            break;
-        case LINK:
-            this.embed = Embed.LINK;
-            break;
-        default:
-            throw new JsonLdError(JsonLdError.Error.INVALID_EMBED_VALUE);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Boolean getExplicit() {
-        return explicit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setExplicit(Boolean explicit) {
-        this.explicit = explicit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Boolean getOmitDefault() {
-        return omitDefault;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setOmitDefault(Boolean omitDefault) {
-        this.omitDefault = omitDefault;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Boolean getFrameExpansion() {
-        return frameExpansion;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setFrameExpansion(Boolean frameExpansion) {
-        this.frameExpansion = frameExpansion;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Boolean getOmitGraph() {
-        return omitGraph;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setOmitGraph(Boolean omitGraph) {
-        this.omitGraph = omitGraph;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Boolean getPruneBlankNodeIdentifiers() {
-        return pruneBlankNodeIdentifiers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPruneBlankNodeIdentifiers(Boolean pruneBlankNodeIdentifiers) {
-        this.pruneBlankNodeIdentifiers = pruneBlankNodeIdentifiers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Boolean getRequireAll() {
-        return this.requireAll;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setRequireAll(Boolean requireAll) {
-        this.requireAll = requireAll;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Boolean getAllowContainerSetOnType() {
-        return allowContainerSetOnType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setAllowContainerSetOnType(Boolean allowContainerSetOnType) {
-        this.allowContainerSetOnType = allowContainerSetOnType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Boolean getCompactArrays() {
-        return compactArrays;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setCompactArrays(Boolean compactArrays) {
-        this.compactArrays = compactArrays;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Object getExpandContext() {
-        return expandContext;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setExpandContext(Object expandContext) {
-        this.expandContext = expandContext;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getProcessingMode() {
-        return processingMode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setProcessingMode(String processingMode) {
-        this.processingMode = processingMode;
-        if (processingMode.equals(JSON_LD_1_1)) {
-            this.omitGraph = true;
-            this.pruneBlankNodeIdentifiers = true;
-            this.allowContainerSetOnType = true;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getBase() {
-        return base;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setBase(String base) {
-        this.base = base;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Boolean getUseRdfType() {
-        return useRdfType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setUseRdfType(Boolean useRdfType) {
-        this.useRdfType = useRdfType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Boolean getUseNativeTypes() {
-        return useNativeTypes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setUseNativeTypes(Boolean useNativeTypes) {
-        this.useNativeTypes = useNativeTypes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean getProduceGeneralizedRdf() {
-        return this.produceGeneralizedRdf;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setProduceGeneralizedRdf(Boolean produceGeneralizedRdf) {
-        this.produceGeneralizedRdf = produceGeneralizedRdf;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DocumentLoader getDocumentLoader() {
-        return documentLoader;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setDocumentLoader(DocumentLoader documentLoader) {
-        this.documentLoader = documentLoader;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // TODO: THE FOLLOWING ONLY EXIST SO I DON'T HAVE TO DELETE A LOT OF CODE,
     // REMOVE IT WHEN DONE
     public String format = null;
-    public Boolean useNamespaces = false;
-    public String outputForm = null;
 
+    public Boolean useNamespaces = false;
+
+    public String outputForm = null;
 }

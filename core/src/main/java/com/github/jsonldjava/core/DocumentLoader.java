@@ -3,9 +3,7 @@ package com.github.jsonldjava.core;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
-
 import org.apache.http.impl.client.CloseableHttpClient;
-
 import com.github.jsonldjava.utils.JsonUtils;
 
 /**
@@ -35,12 +33,7 @@ public class DocumentLoader {
      *             If loading of the document failed for any reason.
      */
     public DocumentLoader addInjectedDoc(String url, String doc) throws JsonLdError {
-        try {
-            m_injectedDocs.put(url, JsonUtils.fromString(doc));
-            return this;
-        } catch (final Exception e) {
-            throw new JsonLdError(JsonLdError.Error.LOADING_INJECTED_CONTEXT_FAILED, url, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -54,26 +47,7 @@ public class DocumentLoader {
      *             been disallowed.
      */
     public RemoteDocument loadDocument(String url) throws JsonLdError {
-        if (m_injectedDocs.containsKey(url)) {
-            try {
-                return new RemoteDocument(url, m_injectedDocs.get(url));
-            } catch (final Exception e) {
-                throw new JsonLdError(JsonLdError.Error.LOADING_INJECTED_CONTEXT_FAILED, url, e);
-            }
-        } else {
-            final String disallowRemote = System
-                    .getProperty(DocumentLoader.DISALLOW_REMOTE_CONTEXT_LOADING);
-            if ("true".equalsIgnoreCase(disallowRemote)) {
-                throw new JsonLdError(JsonLdError.Error.LOADING_REMOTE_CONTEXT_FAILED,
-                        "Remote context loading has been disallowed (url was " + url + ")");
-            }
-
-            try {
-                return new RemoteDocument(url, JsonUtils.fromURL(new URL(url), getHttpClient()));
-            } catch (final Exception e) {
-                throw new JsonLdError(JsonLdError.Error.LOADING_REMOTE_CONTEXT_FAILED, url, e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private volatile CloseableHttpClient httpClient;
@@ -85,16 +59,7 @@ public class DocumentLoader {
      * @return The {@link CloseableHttpClient} which this DocumentLoader uses.
      */
     public CloseableHttpClient getHttpClient() {
-        CloseableHttpClient result = httpClient;
-        if (result == null) {
-            synchronized (DocumentLoader.class) {
-                result = httpClient;
-                if (result == null) {
-                    result = httpClient = JsonUtils.getDefaultHttpClient();
-                }
-            }
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -105,6 +70,6 @@ public class DocumentLoader {
      *            The {@link CloseableHttpClient} to replace the default with.
      */
     public void setHttpClient(CloseableHttpClient nextHttpClient) {
-        httpClient = nextHttpClient;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

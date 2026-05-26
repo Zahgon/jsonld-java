@@ -8,3 +8,8 @@ target/
 *~
 pom.xml.versionsBackup
 dependency-reduced-pom.xml
+
+.aider*
+logs/
+.commit0_scripts/
+.github/workflows/

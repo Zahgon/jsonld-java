@@ -2,7 +2,6 @@ package com.github.jsonldjava.core;
 
 import static com.github.jsonldjava.core.RDFDatasetUtils.parseNQuads;
 import static com.github.jsonldjava.core.RDFDatasetUtils.toNQuad;
-
 import java.io.UnsupportedEncodingException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -13,18 +12,19 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
 import com.github.jsonldjava.utils.Obj;
 
 class NormalizeUtils {
 
     private final UniqueNamer namer;
+
     private final Map<String, Object> bnodes;
+
     private final List<Object> quads;
+
     private final JsonLdOptions options;
 
-    public NormalizeUtils(List<Object> quads, Map<String, Object> bnodes, UniqueNamer namer,
-            JsonLdOptions options) {
+    public NormalizeUtils(List<Object> quads, Map<String, Object> bnodes, UniqueNamer namer, JsonLdOptions options) {
         this.options = options;
         this.quads = quads;
         this.bnodes = bnodes;
@@ -33,177 +33,13 @@ class NormalizeUtils {
 
     // generates unique and duplicate hashes for bnodes
     public Object hashBlankNodes(Collection<String> unnamed_) throws JsonLdError {
-        List<String> unnamed = new ArrayList<String>(unnamed_);
-        List<String> nextUnnamed = new ArrayList<String>();
-        Map<String, List<String>> duplicates = new LinkedHashMap<String, List<String>>();
-        Map<String, String> unique = new LinkedHashMap<String, String>();
-
-        // NOTE: not using the same structure as javascript here to avoid
-        // possible stack overflows
-        // hash quads for each unnamed bnode
-        for (int hui = 0;; hui++) {
-            if (hui == unnamed.size()) {
-                // done, name blank nodes
-                Boolean named = false;
-                List<String> hashes = new ArrayList<String>(unique.keySet());
-                Collections.sort(hashes);
-                for (final String hash : hashes) {
-                    final String bnode = unique.get(hash);
-                    namer.getName(bnode);
-                    named = true;
-                }
-
-                // continue to hash bnodes if a bnode was assigned a name
-                if (named) {
-                    // this resets the initial variables, so it seems like it
-                    // has to go on the stack
-                    // but since this is the end of the function either way, it
-                    // might not have to
-                    // hashBlankNodes(unnamed);
-                    hui = -1;
-                    unnamed = nextUnnamed;
-                    nextUnnamed = new ArrayList<String>();
-                    duplicates = new LinkedHashMap<String, List<String>>();
-                    unique = new LinkedHashMap<String, String>();
-                    continue;
-                }
-                // name the duplicate hash bnods
-                else {
-                    // names duplicate hash bnodes
-                    // enumerate duplicate hash groups in sorted order
-                    hashes = new ArrayList<String>(duplicates.keySet());
-                    Collections.sort(hashes);
-
-                    // process each group
-                    for (int pgi = 0;; pgi++) {
-                        if (pgi == hashes.size()) {
-                            // done, create JSON-LD array
-                            // return createArray();
-                            final List<String> normalized = new ArrayList<String>();
-
-                            // Note: At this point all bnodes in the set of RDF
-                            // quads have been
-                            // assigned canonical names, which have been stored
-                            // in the 'namer' object.
-                            // Here each quad is updated by assigning each of
-                            // its bnodes its new name
-                            // via the 'namer' object
-
-                            // update bnode names in each quad and serialize
-                            for (int cai = 0; cai < quads.size(); ++cai) {
-                                final Map<String, Object> quad = (Map<String, Object>) quads
-                                        .get(cai);
-                                for (final String attr : new String[] { "subject", "object",
-                                        "name" }) {
-                                    if (quad.containsKey(attr)) {
-                                        final Map<String, Object> qa = (Map<String, Object>) quad
-                                                .get(attr);
-                                        if (qa != null && "blank node".equals(qa.get("type"))
-                                                && ((String) qa.get("value"))
-                                                        .indexOf("_:c14n") != 0) {
-                                            qa.put("value",
-                                                    namer.getName((String) qa.get(("value"))));
-                                        }
-                                    }
-                                }
-                                normalized.add(toNQuad((RDFDataset.Quad) quad,
-                                        quad.containsKey("name") && quad.get("name") != null
-                                                ? (String) ((Map<String, Object>) quad.get("name"))
-                                                        .get("value")
-                                                : null));
-                            }
-
-                            // sort normalized output
-                            Collections.sort(normalized);
-
-                            // handle output format
-                            if (options.format != null) {
-                                if (JsonLdConsts.APPLICATION_NQUADS.equals(options.format)) {
-                                    final StringBuilder rval = new StringBuilder();
-                                    for (final String n : normalized) {
-                                        rval.append(n);
-                                    }
-                                    return rval.toString();
-                                } else {
-                                    throw new JsonLdError(JsonLdError.Error.UNKNOWN_FORMAT,
-                                            options.format);
-                                }
-                            }
-                            final StringBuilder rval = new StringBuilder();
-                            for (final String n : normalized) {
-                                rval.append(n);
-                            }
-                            return parseNQuads(rval.toString());
-                        }
-
-                        // name each group member
-                        final List<String> group = duplicates.get(hashes.get(pgi));
-                        final List<HashResult> results = new ArrayList<HashResult>();
-                        for (int n = 0;; n++) {
-                            if (n == group.size()) {
-                                // name bnodes in hash order
-                                Collections.sort(results, new Comparator<HashResult>() {
-                                    @Override
-                                    public int compare(HashResult a, HashResult b) {
-                                        final int res = a.hash.compareTo(b.hash);
-                                        return res;
-                                    }
-                                });
-                                for (final HashResult r : results) {
-                                    // name all bnodes in path namer in
-                                    // key-entry order
-                                    // Note: key-order is preserved in
-                                    // javascript
-                                    for (final String key : r.pathNamer.existing().keySet()) {
-                                        namer.getName(key);
-                                    }
-                                }
-                                // processGroup(i+1);
-                                break;
-                            } else {
-                                // skip already-named bnodes
-                                final String bnode = group.get(n);
-                                if (namer.isNamed(bnode)) {
-                                    continue;
-                                }
-
-                                // hash bnode paths
-                                final UniqueNamer pathNamer = new UniqueNamer("_:b");
-                                pathNamer.getName(bnode);
-
-                                final HashResult result = hashPaths(bnode, bnodes, namer,
-                                        pathNamer);
-                                results.add(result);
-                            }
-                        }
-                    }
-                }
-            }
-
-            // hash unnamed bnode
-            final String bnode = unnamed.get(hui);
-            final String hash = hashQuads(bnode, bnodes, namer);
-
-            // store hash as unique or a duplicate
-            if (duplicates.containsKey(hash)) {
-                duplicates.get(hash).add(bnode);
-                nextUnnamed.add(bnode);
-            } else if (unique.containsKey(hash)) {
-                final List<String> tmp = new ArrayList<String>();
-                tmp.add(unique.get(hash));
-                tmp.add(bnode);
-                duplicates.put(hash, tmp);
-                nextUnnamed.add(unique.get(hash));
-                nextUnnamed.add(bnode);
-                unique.remove(hash);
-            } else {
-                unique.put(hash, bnode);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static class HashResult {
+
         String hash;
+
         UniqueNamer pathNamer;
     }
 
@@ -224,34 +60,28 @@ class NormalizeUtils {
      * @param callback
      *            (err, result) called once the operation completes.
      */
-    private static HashResult hashPaths(String id, Map<String, Object> bnodes, UniqueNamer namer,
-            UniqueNamer pathNamer) {
+    private static HashResult hashPaths(String id, Map<String, Object> bnodes, UniqueNamer namer, UniqueNamer pathNamer) {
         try {
             // create SHA-1 digest
             final MessageDigest md = MessageDigest.getInstance("SHA-1");
-
             final Map<String, List<String>> groups = new LinkedHashMap<String, List<String>>();
             List<String> groupHashes;
-            final List<Object> quads = (List<Object>) ((Map<String, Object>) bnodes.get(id))
-                    .get("quads");
-
-            for (int hpi = 0;; hpi++) {
+            final List<Object> quads = (List<Object>) ((Map<String, Object>) bnodes.get(id)).get("quads");
+            for (int hpi = 0; ; hpi++) {
                 if (hpi == quads.size()) {
                     // done , hash groups
                     groupHashes = new ArrayList<String>(groups.keySet());
                     Collections.sort(groupHashes);
-                    for (int hgi = 0;; hgi++) {
+                    for (int hgi = 0; ; hgi++) {
                         if (hgi == groupHashes.size()) {
                             final HashResult res = new HashResult();
                             res.hash = encodeHex(md.digest());
                             res.pathNamer = pathNamer;
                             return res;
                         }
-
                         // digest group hash
                         final String groupHash = groupHashes.get(hgi);
                         md.update(groupHash.getBytes("UTF-8"));
-
                         // choose a path and namer from the permutations
                         String chosenPath = null;
                         UniqueNamer chosenNamer = null;
@@ -261,7 +91,6 @@ class NormalizeUtils {
                             Boolean breakOut = false;
                             final List<String> permutation = permutator.next();
                             UniqueNamer pathNamerCopy = pathNamer.clone();
-
                             // build adjacent path
                             String path = "";
                             final List<String> recurse = new ArrayList<String>();
@@ -277,11 +106,9 @@ class NormalizeUtils {
                                     }
                                     path += pathNamerCopy.getName(bnode);
                                 }
-
                                 // skip permutation if path is already >= chosen
                                 // path
-                                if (chosenPath != null && path.length() >= chosenPath.length()
-                                        && path.compareTo(chosenPath) > 0) {
+                                if (chosenPath != null && path.length() >= chosenPath.length() && path.compareTo(chosenPath) > 0) {
                                     // return nextPermutation(true);
                                     if (permutator.hasNext()) {
                                         contPermutation = true;
@@ -295,7 +122,6 @@ class NormalizeUtils {
                                     break;
                                 }
                             }
-
                             // if we should do the next permutation
                             if (contPermutation) {
                                 continue;
@@ -304,9 +130,8 @@ class NormalizeUtils {
                             if (breakOut) {
                                 break;
                             }
-
                             // does the next recursion
-                            for (int nrn = 0;; nrn++) {
+                            for (int nrn = 0; ; nrn++) {
                                 if (nrn == recurse.size()) {
                                     // return nextPermutation(false);
                                     if (chosenPath == null || path.compareTo(chosenPath) < 0) {
@@ -322,18 +147,14 @@ class NormalizeUtils {
                                     }
                                     break;
                                 }
-
                                 // do recursion
                                 final String bnode = recurse.get(nrn);
-                                final HashResult result = hashPaths(bnode, bnodes, namer,
-                                        pathNamerCopy);
+                                final HashResult result = hashPaths(bnode, bnodes, namer, pathNamerCopy);
                                 path += pathNamerCopy.getName(bnode) + "<" + result.hash + ">";
                                 pathNamerCopy = result.pathNamer;
-
                                 // skip permutation if path is already >= chosen
                                 // path
-                                if (chosenPath != null && path.length() >= chosenPath.length()
-                                        && path.compareTo(chosenPath) > 0) {
+                                if (chosenPath != null && path.length() >= chosenPath.length() && path.compareTo(chosenPath) > 0) {
                                     // return nextPermutation(true);
                                     if (!permutator.hasNext()) {
                                         // digest chosen path and update namer
@@ -346,7 +167,6 @@ class NormalizeUtils {
                                 }
                                 // do next recursion
                             }
-
                             // if we should stop processing this group
                             if (breakOut) {
                                 break;
@@ -354,11 +174,9 @@ class NormalizeUtils {
                         }
                     }
                 }
-
                 // get adjacent bnode
                 final Map<String, Object> quad = (Map<String, Object>) quads.get(hpi);
-                String bnode = getAdjacentBlankNodeName((Map<String, Object>) quad.get("subject"),
-                        id);
+                String bnode = getAdjacentBlankNodeName((Map<String, Object>) quad.get("subject"), id);
                 String direction = null;
                 if (bnode != null) {
                     // normal property
@@ -370,7 +188,6 @@ class NormalizeUtils {
                         direction = "r";
                     }
                 }
-
                 if (bnode != null) {
                     // get bnode name (try canonical, path, then hash)
                     String name;
@@ -381,14 +198,12 @@ class NormalizeUtils {
                     } else {
                         name = hashQuads(bnode, bnodes, namer);
                     }
-
                     // hash direction, property, end bnode name/hash
                     final MessageDigest md1 = MessageDigest.getInstance("SHA-1");
                     // String toHash = direction + (String) ((Map<String,
                     // Object>) quad.get("predicate")).get("value") + name;
                     md1.update(direction.getBytes("UTF-8"));
-                    md1.update(((String) ((Map<String, Object>) quad.get("predicate")).get("value"))
-                            .getBytes("UTF-8"));
+                    md1.update(((String) ((Map<String, Object>) quad.get("predicate")).get("value")).getBytes("UTF-8"));
                     md1.update(name.getBytes("UTF-8"));
                     final String groupHash = encodeHex(md1.digest());
                     if (groups.containsKey(groupHash)) {
@@ -429,17 +244,11 @@ class NormalizeUtils {
         if (((Map<String, Object>) bnodes.get(id)).containsKey("hash")) {
             return (String) ((Map<String, Object>) bnodes.get(id)).get("hash");
         }
-
         // serialize all of bnode's quads
-        final List<Map<String, Object>> quads = (List<Map<String, Object>>) ((Map<String, Object>) bnodes
-                .get(id)).get("quads");
+        final List<Map<String, Object>> quads = (List<Map<String, Object>>) ((Map<String, Object>) bnodes.get(id)).get("quads");
         final List<String> nquads = new ArrayList<String>();
         for (int i = 0; i < quads.size(); ++i) {
-            nquads.add(toNQuad((RDFDataset.Quad) quads.get(i),
-                    quads.get(i).get("name") != null
-                            ? (String) ((Map<String, Object>) quads.get(i).get("name")).get("value")
-                            : null,
-                    id));
+            nquads.add(toNQuad((RDFDataset.Quad) quads.get(i), quads.get(i).get("name") != null ? (String) ((Map<String, Object>) quads.get(i).get("name")).get("value") : null, id));
         }
         // sort serialized quads
         Collections.sort(nquads);
@@ -492,16 +301,15 @@ class NormalizeUtils {
      * @return the adjacent blank node name or null if none was found.
      */
     private static String getAdjacentBlankNodeName(Map<String, Object> node, String id) {
-        return "blank node".equals(node.get("type"))
-                && (!node.containsKey("value") || !Obj.equals(node.get("value"), id))
-                        ? (String) node.get("value")
-                        : null;
+        return "blank node".equals(node.get("type")) && (!node.containsKey("value") || !Obj.equals(node.get("value"), id)) ? (String) node.get("value") : null;
     }
 
     private static class Permutator {
 
         private final List<String> list;
+
         private boolean done;
+
         private final Map<String, Boolean> left;
 
         public Permutator(List<String> list) {
@@ -520,7 +328,7 @@ class NormalizeUtils {
          * @return true if there is another permutation, false if not.
          */
         public boolean hasNext() {
-            return !this.done;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -530,48 +338,7 @@ class NormalizeUtils {
          * @return the next permutation.
          */
         public List<String> next() {
-            final List<String> rval = (List<String>) JsonLdUtils.clone(this.list);
-
-            // Calculate the next permutation using Steinhaus-Johnson-Trotter
-            // permutation algoritm
-
-            // get largest mobile element k
-            // (mobile: element is grater than the one it is looking at)
-            String k = null;
-            int pos = 0;
-            final int length = this.list.size();
-            for (int i = 0; i < length; ++i) {
-                final String element = this.list.get(i);
-                final Boolean left = this.left.get(element);
-                if ((k == null || element.compareTo(k) > 0)
-                        && ((left && i > 0 && element.compareTo(this.list.get(i - 1)) > 0)
-                                || (!left && i < (length - 1)
-                                        && element.compareTo(this.list.get(i + 1)) > 0))) {
-                    k = element;
-                    pos = i;
-                }
-            }
-
-            // no more permutations
-            if (k == null) {
-                this.done = true;
-            } else {
-                // swap k and the element it is looking at
-                final int swap = this.left.get(k) ? pos - 1 : pos + 1;
-                this.list.set(pos, this.list.get(swap));
-                this.list.set(swap, k);
-
-                // reverse the direction of all element larger than k
-                for (int i = 0; i < length; i++) {
-                    if (this.list.get(i).compareTo(k) > 0) {
-                        this.left.put(this.list.get(i), !this.left.get(this.list.get(i)));
-                    }
-                }
-            }
-
-            return rval;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
-
 }

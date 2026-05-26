@@ -4,8 +4,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 class UniqueNamer {
+
     private final String prefix;
+
     private int counter;
+
     private Map<String, String> existing;
 
     /**
@@ -28,10 +31,7 @@ class UniqueNamer {
      */
     @Override
     public UniqueNamer clone() {
-        final UniqueNamer copy = new UniqueNamer(this.prefix);
-        copy.counter = this.counter;
-        copy.existing = (Map<String, String>) JsonLdUtils.clone(this.existing);
-        return copy;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -44,29 +44,18 @@ class UniqueNamer {
      * @return the new name.
      */
     public String getName(String oldName) {
-        if (oldName != null && this.existing.containsKey(oldName)) {
-            return this.existing.get(oldName);
-        }
-
-        final String name = this.prefix + this.counter;
-        this.counter++;
-
-        if (oldName != null) {
-            this.existing.put(oldName, name);
-        }
-
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getName() {
-        return getName(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Boolean isNamed(String oldName) {
-        return this.existing.containsKey(oldName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, String> existing() {
-        return existing;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

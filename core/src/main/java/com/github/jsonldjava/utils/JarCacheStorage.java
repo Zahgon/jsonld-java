@@ -14,7 +14,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ExecutionException;
-
 import org.apache.http.Header;
 import org.apache.http.HttpVersion;
 import org.apache.http.client.cache.HeaderConstants;
@@ -31,7 +30,6 @@ import org.apache.http.message.BasicStatusLine;
 import org.apache.http.protocol.HTTP;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.cache.CacheBuilder;
@@ -89,14 +87,13 @@ public class JarCacheStorage implements HttpCacheStorage {
      *
      * @see #getJarCache(URL)
      */
-    private final LoadingCache<URL, JsonNode> jarCaches = CacheBuilder.newBuilder()
-            .concurrencyLevel(4).maximumSize(100).softValues()
-            .build(new CacheLoader<URL, JsonNode>() {
-                @Override
-                public JsonNode load(URL url) throws IOException {
-                    return mapper.readTree(url);
-                }
-            });
+    private final LoadingCache<URL, JsonNode> jarCaches = CacheBuilder.newBuilder().concurrencyLevel(4).maximumSize(100).softValues().build(new CacheLoader<URL, JsonNode>() {
+
+        @Override
+        public JsonNode load(URL url) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    });
 
     /**
      * Cached URLs from the given ClassLoader to identified locations of
@@ -105,26 +102,20 @@ public class JarCacheStorage implements HttpCacheStorage {
      * Uses a Guava concurrent weak reference key map to avoid holding onto
      * ClassLoader instances after they are otherwise unavailable.
      */
-    private static final ConcurrentMap<Object, List<URL>> cachedResourceList = new MapMaker()
-            .concurrencyLevel(4).weakKeys().makeMap();
+    private static final ConcurrentMap<Object, List<URL>> cachedResourceList = new MapMaker().concurrencyLevel(4).weakKeys().makeMap();
 
     public JarCacheStorage(ClassLoader classLoader, CacheConfig cacheConfig) {
         this(classLoader, cacheConfig, new BasicHttpCacheStorage(cacheConfig));
     }
 
-    public JarCacheStorage(ClassLoader classLoader, CacheConfig cacheConfig,
-            HttpCacheStorage delegate) {
+    public JarCacheStorage(ClassLoader classLoader, CacheConfig cacheConfig, HttpCacheStorage delegate) {
         setClassLoader(classLoader);
         this.cacheConfig = Objects.requireNonNull(cacheConfig, "Cache config cannot be null");
         this.delegate = Objects.requireNonNull(delegate, "Delegate cannot be null");
     }
 
     public ClassLoader getClassLoader() {
-        final ClassLoader nextClassLoader = classLoader;
-        if (nextClassLoader != null) {
-            return nextClassLoader;
-        }
-        return Thread.currentThread().getContextClassLoader();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -137,64 +128,17 @@ public class JarCacheStorage implements HttpCacheStorage {
      *            classloader
      */
     public void setClassLoader(ClassLoader classLoader) {
-        this.classLoader = classLoader;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void putEntry(String key, HttpCacheEntry entry) throws IOException {
-        delegate.putEntry(key, entry);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public HttpCacheEntry getEntry(String key) throws IOException {
-        log.trace("Requesting {}", key);
-        Optional<URI> parsedUri = Optional.empty();
-        try {
-            parsedUri = Optional.of(new URI(key));
-        } catch (final URISyntaxException e) {
-            // Ignore, will delegate this request
-        }
-        if (parsedUri.isPresent()) {
-            URI requestedUri = parsedUri.get();
-            if ((requestedUri.getScheme().equals("http") && requestedUri.getPort() == 80)
-                    || (requestedUri.getScheme().equals("https")
-                            && requestedUri.getPort() == 443)) {
-                // Strip away default http ports
-                try {
-                    requestedUri = new URI(requestedUri.getScheme(), requestedUri.getHost(),
-                            requestedUri.getPath(), requestedUri.getFragment());
-                } catch (final URISyntaxException e) {
-                    if (log.isTraceEnabled()) {
-                        log.trace("Failed to normalise URI port before looking in cache: "
-                                + requestedUri, e);
-                    }
-                    // Ignore syntax error and use the original URI directly
-                    // instead
-                    // This shouldn't happen as we already attempted to parse
-                    // the URI earlier and
-                    // would not come here if that failed
-                }
-            }
-
-            // getResources uses a cache to avoid scanning the classpath again
-            // for the
-            // current classloader
-            for (final URL url : getResources()) {
-                // getJarCache attempts to use already parsed in-memory
-                // locations to avoid
-                // retrieving and parsing again
-                final JsonNode tree = getJarCache(url);
-                for (final JsonNode node : tree) {
-                    final URI uri = URI.create(node.get("Content-Location").asText());
-                    if (uri.equals(requestedUri)) {
-                        return cacheEntry(requestedUri, url, node);
-                    }
-                }
-            }
-        }
-        // If we didn't find it in our cache, then attempt to find it in the
-        // chained delegate
-        return delegate.getEntry(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -208,11 +152,9 @@ public class JarCacheStorage implements HttpCacheStorage {
      */
     private List<URL> getResources() throws IOException {
         final ClassLoader cl = getClassLoader();
-
         // ConcurrentHashMap doesn't support null keys, so substitute a pseudo
         // key
         final Object key = cl == null ? NULL_CLASS_LOADER : cl;
-
         // computeIfAbsent requires unchecked exceptions for the creation
         // process, so we
         // cannot easily use it directly, instead using get and putIfAbsent
@@ -220,15 +162,11 @@ public class JarCacheStorage implements HttpCacheStorage {
         if (newValue != null) {
             return newValue;
         }
-
         if (cl != null) {
-            newValue = Collections
-                    .unmodifiableList(Collections.list(cl.getResources(JARCACHE_JSON)));
+            newValue = Collections.unmodifiableList(Collections.list(cl.getResources(JARCACHE_JSON)));
         } else {
-            newValue = Collections.unmodifiableList(
-                    Collections.list(ClassLoader.getSystemResources(JARCACHE_JSON)));
+            newValue = Collections.unmodifiableList(Collections.list(ClassLoader.getSystemResources(JARCACHE_JSON)));
         }
-
         final List<URL> oldValue = cachedResourceList.putIfAbsent(key, newValue);
         // We are not synchronising access to the ConcurrentMap, so if there
         // were
@@ -237,56 +175,24 @@ public class JarCacheStorage implements HttpCacheStorage {
     }
 
     protected JsonNode getJarCache(URL url) throws IOException {
-        try {
-            return jarCaches.get(url);
-        } catch (final ExecutionException e) {
-            throw new IOException("Failed to retrieve jar cache for URL: " + url, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected HttpCacheEntry cacheEntry(URI requestedUri, URL baseURL, JsonNode cacheNode)
-            throws MalformedURLException, IOException {
-        final URL classpath = new URL(baseURL, cacheNode.get("X-Classpath").asText());
-        log.debug("Cache hit for: {}", requestedUri);
-        log.trace("Parsed cache entry: {}", cacheNode);
-
-        final List<Header> responseHeaders = new ArrayList<Header>();
-        if (!cacheNode.has(HTTP.DATE_HEADER)) {
-            responseHeaders
-                    .add(new BasicHeader(HTTP.DATE_HEADER, DateUtils.formatDate(new Date())));
-        }
-        if (!cacheNode.has(HeaderConstants.CACHE_CONTROL)) {
-            responseHeaders.add(new BasicHeader(HeaderConstants.CACHE_CONTROL,
-                    HeaderConstants.CACHE_CONTROL_MAX_AGE + "=" + Integer.MAX_VALUE));
-        }
-        final Resource resource = new JarCacheResource(classpath);
-        final Iterator<String> fieldNames = cacheNode.fieldNames();
-        while (fieldNames.hasNext()) {
-            final String headerName = fieldNames.next();
-            final JsonNode header = cacheNode.get(headerName);
-            if (header != null) {
-                responseHeaders.add(new BasicHeader(headerName, header.asText()));
-            }
-        }
-
-        return new HttpCacheEntry(new Date(), new Date(),
-                new BasicStatusLine(HttpVersion.HTTP_1_1, 200, "OK"),
-                responseHeaders.toArray(new Header[0]), resource);
+    protected HttpCacheEntry cacheEntry(URI requestedUri, URL baseURL, JsonNode cacheNode) throws MalformedURLException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeEntry(String key) throws IOException {
-        delegate.removeEntry(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void updateEntry(String key, HttpCacheUpdateCallback callback)
-            throws IOException, HttpCacheUpdateException {
-        delegate.updateEntry(key, callback);
+    public void updateEntry(String key, HttpCacheUpdateCallback callback) throws IOException, HttpCacheUpdateException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CacheConfig getCacheConfig() {
-        return cacheConfig;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

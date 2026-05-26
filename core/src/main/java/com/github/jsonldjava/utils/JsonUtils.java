@@ -15,7 +15,6 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
-
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonGenerationException;
 import com.fasterxml.jackson.core.JsonGenerator;
@@ -26,7 +25,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.jsonldjava.core.DocumentLoader;
 import com.github.jsonldjava.core.JsonLdApi;
 import com.github.jsonldjava.core.JsonLdProcessor;
-
 import org.apache.commons.io.ByteOrderMark;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.io.input.BOMInputStream;
@@ -50,9 +48,9 @@ import org.slf4j.LoggerFactory;
  * Jackson.
  *
  * @author tristan
- *
  */
 public class JsonUtils {
+
     /**
      * An HTTP Accept header that prefers JSONLD.
      */
@@ -68,9 +66,11 @@ public class JsonUtils {
     public static final String JSONLD_JAVA_USER_AGENT = "JSONLD-Java";
 
     private static final ObjectMapper JSON_MAPPER = new ObjectMapper();
+
     private static final JsonFactory JSON_FACTORY = new JsonFactory(JSON_MAPPER);
 
     private static volatile CloseableHttpClient DEFAULT_HTTP_CLIENT;
+
     // Avoid possible endless loop when following alternate locations
     private static final int MAX_LINKS_FOLLOW = 20;
 
@@ -100,27 +100,7 @@ public class JsonUtils {
      *             If there was an IO error during parsing.
      */
     public static Object fromInputStream(InputStream input) throws IOException {
-        // filter BOMs from InputStream
-        try (final BOMInputStream bOMInputStream = new BOMInputStream(input, false,
-                ByteOrderMark.UTF_8, ByteOrderMark.UTF_16BE, ByteOrderMark.UTF_16LE,
-                ByteOrderMark.UTF_32BE, ByteOrderMark.UTF_32LE);) {
-            Charset charset = StandardCharsets.UTF_8;
-            // Attempt to use the BOM if it exists
-            if (bOMInputStream.hasBOM()) {
-                try {
-                    charset = Charset.forName(bOMInputStream.getBOMCharsetName());
-                } catch (final IllegalArgumentException e) {
-                    // If there are any issues with the BOM charset, attempt to
-                    // parse with UTF_8
-                    charset = StandardCharsets.UTF_8;
-                }
-            }
-            return fromInputStream(bOMInputStream, charset);
-        } finally {
-            if (input != null) {
-                input.close();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -140,7 +120,7 @@ public class JsonUtils {
      *             If there was an IO error during parsing.
      */
     public static Object fromInputStream(InputStream input, String enc) throws IOException {
-        return fromInputStream(input, Charset.forName(enc));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -160,10 +140,7 @@ public class JsonUtils {
      *             If there was an IO error during parsing.
      */
     public static Object fromInputStream(InputStream input, Charset enc) throws IOException {
-        try (InputStreamReader in = new InputStreamReader(input, enc);
-                BufferedReader reader = new BufferedReader(in);) {
-            return fromReader(reader);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -180,8 +157,7 @@ public class JsonUtils {
      *             If there was an IO error during parsing.
      */
     public static Object fromReader(Reader reader) throws IOException {
-        final JsonParser jp = JSON_FACTORY.createParser(reader);
-        return fromJsonParser(jp);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -198,42 +174,7 @@ public class JsonUtils {
      *             If there was an IO error during parsing.
      */
     public static Object fromJsonParser(JsonParser jp) throws IOException {
-        Object rval;
-        final JsonToken initialToken = jp.nextToken();
-
-        if (initialToken == JsonToken.START_ARRAY) {
-            rval = jp.readValueAs(List.class);
-        } else if (initialToken == JsonToken.START_OBJECT) {
-            rval = jp.readValueAs(Map.class);
-        } else if (initialToken == JsonToken.VALUE_STRING) {
-            rval = jp.readValueAs(String.class);
-        } else if (initialToken == JsonToken.VALUE_FALSE || initialToken == JsonToken.VALUE_TRUE) {
-            rval = jp.readValueAs(Boolean.class);
-        } else if (initialToken == JsonToken.VALUE_NUMBER_FLOAT
-                || initialToken == JsonToken.VALUE_NUMBER_INT) {
-            rval = jp.readValueAs(Number.class);
-        } else if (initialToken == JsonToken.VALUE_NULL) {
-            rval = null;
-        } else {
-            throw new JsonParseException(jp,
-                    "document doesn't start with a valid json element : " + initialToken,
-                    jp.getCurrentLocation());
-        }
-
-        JsonToken t;
-        try {
-            t = jp.nextToken();
-        } catch (final JsonParseException ex) {
-            throw new JsonParseException(jp,
-                    "Document contains more content after json-ld element - (possible mismatched {}?)",
-                    jp.getCurrentLocation());
-        }
-        if (t != null) {
-            throw new JsonParseException(jp,
-                    "Document contains possible json content after the json-ld element - (possible mismatched {}?)",
-                    jp.getCurrentLocation());
-        }
-        return rval;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -249,7 +190,7 @@ public class JsonUtils {
      *             If there was an IO error during parsing.
      */
     public static Object fromString(String jsonString) throws JsonParseException, IOException {
-        return fromReader(new StringReader(jsonString));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -264,11 +205,8 @@ public class JsonUtils {
      * @throws IOException
      *             If there is an IO error during serialization.
      */
-    public static String toPrettyString(Object jsonObject)
-            throws JsonGenerationException, IOException {
-        final StringWriter sw = new StringWriter();
-        writePrettyPrint(sw, jsonObject);
-        return sw.toString();
+    public static String toPrettyString(Object jsonObject) throws JsonGenerationException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -283,9 +221,7 @@ public class JsonUtils {
      *             If there is an IO error during serialization.
      */
     public static String toString(Object jsonObject) throws JsonGenerationException, IOException {
-        final StringWriter sw = new StringWriter();
-        write(sw, jsonObject);
-        return sw.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -300,10 +236,8 @@ public class JsonUtils {
      * @throws IOException
      *             If there is an IO error during serialization.
      */
-    public static void write(Writer writer, Object jsonObject)
-            throws JsonGenerationException, IOException {
-        final JsonGenerator jw = JSON_FACTORY.createGenerator(writer);
-        jw.writeObject(jsonObject);
+    public static void write(Writer writer, Object jsonObject) throws JsonGenerationException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -319,11 +253,8 @@ public class JsonUtils {
      * @throws IOException
      *             If there is an IO error during serialization.
      */
-    public static void writePrettyPrint(Writer writer, Object jsonObject)
-            throws JsonGenerationException, IOException {
-        final JsonGenerator jw = JSON_FACTORY.createGenerator(writer);
-        jw.useDefaultPrettyPrinter();
-        jw.writeObject(jsonObject);
+    public static void writePrettyPrint(Writer writer, Object jsonObject) throws JsonGenerationException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -341,23 +272,11 @@ public class JsonUtils {
      * @throws IOException
      *             If there was an IO error during parsing.
      */
-    public static Object fromURL(java.net.URL url, CloseableHttpClient httpClient)
-            throws JsonParseException, IOException {
-        final String protocol = url.getProtocol();
-        // We can only use the Apache HTTPClient for HTTP/HTTPS, so use the
-        // native java client for the others
-        if (!protocol.equalsIgnoreCase("http") && !protocol.equalsIgnoreCase("https")) {
-            // Can't use the HTTP client for those!
-            // Fallback to Java's built-in JsonLdUrl handler. No need for
-            // Accept headers as it's likely to be file: or jar:
-            return fromInputStream(url.openStream());
-        } else {
-            return fromJsonLdViaHttpUri(url, httpClient, 0);
-        }
+    public static Object fromURL(java.net.URL url, CloseableHttpClient httpClient) throws JsonParseException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static Object fromJsonLdViaHttpUri(final URL url, final CloseableHttpClient httpClient, int linksFollowed)
-            throws IOException {
+    private static Object fromJsonLdViaHttpUri(final URL url, final CloseableHttpClient httpClient, int linksFollowed) throws IOException {
         final HttpUriRequest request = new HttpGet(url.toExternalForm());
         // We prefer application/ld+json, but fallback to application/json
         // or whatever is available
@@ -381,17 +300,15 @@ public class JsonUtils {
         }
     }
 
-    private static URL alternateLink(URL url, CloseableHttpResponse response)
-            throws MalformedURLException {
-        if (response.getEntity().getContentType() != null
-                && !response.getEntity().getContentType().getValue().equals("application/ld+json")) {
+    private static URL alternateLink(URL url, CloseableHttpResponse response) throws MalformedURLException {
+        if (response.getEntity().getContentType() != null && !response.getEntity().getContentType().getValue().equals("application/ld+json")) {
             for (Header header : response.getAllHeaders()) {
                 if (header.getName().equalsIgnoreCase("link")) {
                     String alternateLink = "";
                     boolean relAlternate = false;
                     boolean jsonld = false;
                     for (String value : header.getValue().split(";")) {
-                        value=value.trim();
+                        value = value.trim();
                         if (value.startsWith("<") && value.endsWith(">")) {
                             alternateLink = value.substring(1, value.length() - 1);
                         }
@@ -425,68 +342,27 @@ public class JsonUtils {
      *             If there was an IO error during parsing.
      */
     public static Object fromURLJavaNet(URL url) throws JsonParseException, IOException {
-        final HttpURLConnection urlConn = (HttpURLConnection) url.openConnection();
-        urlConn.addRequestProperty("Accept", ACCEPT_HEADER);
-
-        final StringWriter output = new StringWriter();
-        try (final InputStream directStream = urlConn.getInputStream();) {
-            IOUtils.copy(directStream, output, StandardCharsets.UTF_8);
-        } finally {
-            output.flush();
-        }
-        final Object context = JsonUtils.fromReader(new StringReader(output.toString()));
-        return context;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static CloseableHttpClient getDefaultHttpClient() {
-        CloseableHttpClient result = DEFAULT_HTTP_CLIENT;
-        if (result == null) {
-            synchronized (JsonUtils.class) {
-                result = DEFAULT_HTTP_CLIENT;
-                if (result == null) {
-                    result = DEFAULT_HTTP_CLIENT = JsonUtils.createDefaultHttpClient();
-                }
-            }
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static CloseableHttpClient createDefaultHttpClient() {
-        final CacheConfig cacheConfig = createDefaultCacheConfig();
-
-        final CloseableHttpClient result = createDefaultHttpClient(cacheConfig);
-
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static CacheConfig createDefaultCacheConfig() {
-        return CacheConfig.custom().setMaxCacheEntries(500).setMaxObjectSize(1024 * 256)
-                .setSharedCache(false).setHeuristicCachingEnabled(true)
-                .setHeuristicDefaultLifetime(86400).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static CloseableHttpClient createDefaultHttpClient(final CacheConfig cacheConfig) {
-        return createDefaultHttpClientBuilder(cacheConfig).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static HttpClientBuilder createDefaultHttpClientBuilder(final CacheConfig cacheConfig) {
-        // Common CacheConfig for both the JarCacheStorage and the underlying
-        // BasicHttpCacheStorage
-        return CachingHttpClientBuilder.create()
-                // allow caching
-                .setCacheConfig(cacheConfig)
-                // Wrap the local JarCacheStorage around a BasicHttpCacheStorage
-                .setHttpCacheStorage(new JarCacheStorage(null, cacheConfig,
-                        new BasicHttpCacheStorage(cacheConfig)))
-                // Support compressed data
-                // https://wayback.archive.org/web/20130901115452/http://hc.apache.org:80/httpcomponents-client-ga/tutorial/html/httpagent.html#d5e1238
-                .addInterceptorFirst(new RequestAcceptEncoding())
-                .addInterceptorFirst(new ResponseContentEncoding())
-                .setRedirectStrategy(DefaultRedirectStrategy.INSTANCE)
-                // User agent customisation
-                .setUserAgent(JSONLD_JAVA_USER_AGENT)
-                // use system defaults for proxy etc.
-                .useSystemProperties();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private JsonUtils() {
